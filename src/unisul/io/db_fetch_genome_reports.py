@@ -74,19 +74,21 @@ def _hydrate_genome_placements(
     protein_dict: Dict[str, parse_reports.Protein],
     use_non_valid_hits: bool,
 ) -> int:
-    """Hydrate EPA-ng and MMseqs taxonomy for proteins of one streamed genome.
-
-    The query is restricted by genome_pk and uses DomainPlacements' primary-key
-    prefix protein_pk. Only two placement methods are fetched. No external
-    protein-ID lookup table is needed.
-    """
+    """Hydrate EPA-ng and MMseqs taxonomy if DomainPlacements exists."""
     if not protein_dict:
         return 0
 
-    # Empty is the canonical representation for "no informative placement".
     for protein in protein_dict.values():
         protein.phylogenetic_placement = ""
         protein.mmseqs_placement = ""
+
+    # Older databases may not contain DomainPlacements.
+    cur.execute(
+        "SELECT 1 FROM sqlite_master "
+        "WHERE type = 'table' AND name = 'DomainPlacements' LIMIT 1"
+    )
+    if cur.fetchone() is None:
+        return 0
 
     valid_where = "" if use_non_valid_hits else "AND p.valid_hit = 1"
 
@@ -130,6 +132,7 @@ def _hydrate_genome_placements(
         protein = protein_dict.get(protein_id)
         if protein is None:
             continue
+
         value = " | ".join(sorted(lineages))
         if method == PLACEMENT_METHOD_EPA:
             protein.phylogenetic_placement = value

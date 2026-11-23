@@ -63,6 +63,14 @@ def hydrate_protein_placements(
     connection are required. DomainPlacements is accessed through its primary
     key prefix ``protein_pk`` and only for the already fetched proteins.
     """
+
+    cur.execute(
+        "SELECT 1 FROM sqlite_master "
+        "WHERE type = 'table' AND name = 'DomainPlacements' LIMIT 1"
+    )
+
+    if cur.fetchone() is None:
+        return
     if not protein_dict:
         return 0
 
