@@ -9,6 +9,15 @@ from pathlib import Path
 from unisul.cli import paths
 
 
+def _missing_reference_data_error(parser, required_path: Path) -> None:
+    parser.error(
+        "Cannot display this data-dependent help because required reference data "
+        f"were not found: {required_path}\n"
+        "Specify the reference-data root explicitly with --data-dir PATH "
+        f"(selected root: {paths.DATA_ROOT})."
+    )
+
+
 class FetchHelpAction(argparse.Action):
     def __call__(self, parser, namespace, values, option_string=None):
         self.print_fetch_operator_help()
@@ -526,7 +535,10 @@ class PlacementPackageHelpAction(argparse.Action):
     """
 
     def __call__(self, parser, namespace, values, option_string=None):
-        self.print_placement_package_help()
+        try:
+            self.print_placement_package_help()
+        except FileNotFoundError:
+            _missing_reference_data_error(parser, paths.PLACEMENT_DIR)
         parser.exit(0)
 
     @staticmethod
@@ -698,7 +710,13 @@ class ProteinAnnotationHelpAction(argparse.Action):
     TRUE_VALUES = {"true", "1", "yes"}
 
     def __call__(self, parser, namespace, values, option_string=None):
-        self.print_protein_annotation_help()
+        try:
+            self.print_protein_annotation_help()
+        except FileNotFoundError:
+            _missing_reference_data_error(
+                parser,
+                paths.SRC_FILE_RESOURCE_METADATA,
+            )
         parser.exit(0)
 
     @staticmethod

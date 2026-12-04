@@ -1053,6 +1053,21 @@ def parse_cli(argv: Sequence[str] | None = None) -> argparse.Namespace:
     argv = list(argv) if argv is not None else sys.argv[1:]
     show_all = "--help-all" in argv
 
+    # Help actions read reference-data paths while argparse is still parsing.
+    # Resolve --data-dir first so the option works regardless of its position.
+    data_dirs = [
+        argv[index + 1]
+        for index, value in enumerate(argv[:-1])
+        if value == "--data-dir" and not argv[index + 1].startswith("-")
+    ]
+    data_dirs.extend(
+        value.partition("=")[2]
+        for value in argv
+        if value.startswith("--data-dir=")
+    )
+    if data_dirs and data_dirs[-1]:
+        paths.refresh_paths(data_dir=data_dirs[-1], preserve_root=True)
+
     parser = parse_arguments(show_all=show_all)
 
     # No arguments -> show standard help and exit cleanly
