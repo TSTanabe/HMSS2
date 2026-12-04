@@ -267,6 +267,19 @@ def parse_arguments(*, show_all: bool = False) -> argparse.ArgumentParser:
         ),
     )
     parameters.add_argument(
+        "--only-module",
+        dest="only_modules",
+        action="append",
+        default=[],
+        metavar="MODULE@PACKAGE",
+        help=(
+            "Use only the specified HMM module/package combinations, e.g. "
+            "--only-module redDsr@DiSuCy"
+            if show_all
+            else argparse.SUPPRESS
+        ),
+    )
+    parameters.add_argument(
         "--cut-type",
         dest="threshold_type",
         type=int,
@@ -1165,6 +1178,7 @@ def build_config_from_namespace(ns) -> Config:
         or str(paths.SRC_FILE_RESOURCE_METADATA),
         add_modules=list(getattr(ns, "add_modules", [])),
         replace_modules=list(getattr(ns, "replace_modules", [])),
+        only_modules=list(getattr(ns, "only_modules", [])),
         disable_individual_reports=bool(
             getattr(ns, "disable_individual_reports", False)
         ),

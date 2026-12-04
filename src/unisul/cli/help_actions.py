@@ -894,6 +894,10 @@ class ProteinAnnotationHelpAction(argparse.Action):
             "      Remove all currently selected variants of that module and use the\n"
             "      specified package variant instead.\n"
             "\n"
+            "  --only-module MODULE@PACKAGE\n"
+            "      Keep only the specified module/package combination(s) and disable all\n"
+            "      other modules. This overrides --add-module and --replace-module.\n"
+            "\n"
             "Examples:\n"
             "\n"
             "  --add-module redDsr@DiSCo\n"
@@ -902,9 +906,12 @@ class ProteinAnnotationHelpAction(argparse.Action):
             "  --replace-module redDsr@DiSCo\n"
             "      Removes the default redDsr package variant and uses the DiSCo variant.\n"
             "\n"
-            "Multiple --add-module and --replace-module arguments can be supplied in the\n"
-            "same run. The value in the 'Module' column below is the MODULE identifier\n"
-            "used for these command-line arguments.\n"
+            "  --only-module redDsr@DiSuCy\n"
+            "      Uses only the DiSuCy variant of redDsr, excluding all other modules.\n"
+            "\n"
+            "Multiple --add-module, --replace-module and --only-module arguments can be\n"
+            "supplied in the same run. The value in the 'Module' column below is the\n"
+            "MODULE identifier used for these command-line arguments.\n"
         )
 
         print(

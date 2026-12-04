@@ -119,6 +119,7 @@ class CliResources:
     resource_metadata: Optional[str] = None
     add_modules: List[str] = field(default_factory=list)
     replace_modules: List[str] = field(default_factory=list)
+    only_modules: List[str] = field(default_factory=list)
 
     HMM_sets: List[str] = field(default_factory=list)
     HMM_packages: List[str] = field(default_factory=list)
@@ -526,6 +527,7 @@ class Config:
     resource_metadata = prop("cli_resources.resource_metadata")
     add_modules = prop("cli_resources.add_modules")
     replace_modules = prop("cli_resources.replace_modules")
+    only_modules = prop("cli_resources.only_modules")
     hmm_sets = prop("cli_resources.HMM_sets")  # :contentReference[oaicite:14]{index=14}
     hmm_packages = prop("cli_resources.HMM_packages")
     clean_reports = prop("cli_resources.clean_reports")

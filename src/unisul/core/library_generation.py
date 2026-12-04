@@ -195,7 +195,9 @@ def _resolve_module(selector, by_selector, by_module):
     return variants[0]
 
 
-def select_modules(metadata, add_modules=None, replace_modules=None):
+def select_modules(
+    metadata, add_modules=None, replace_modules=None, only_modules=None
+):
     """
     Select final module/package combinations.
 
@@ -207,10 +209,38 @@ def select_modules(metadata, add_modules=None, replace_modules=None):
     3. --replace-module redDsr@DiSCo
        removes every currently selected redDsr variant and selects DiSCo.
 
+    4. --only-module redDsr@DiSuCy
+       selects only the specified module/package combinations and excludes all
+       other modules. This overrides the default, add and replace selections.
+
     Returns:
         selected metadata rows in original metadata order
         bool indicating whether the resulting selection equals the default
     """
+
+    only_selectors = _normalize_module_arguments(only_modules)
+    if only_modules and not only_selectors:
+        raise ValueError("At least one MODULE@PACKAGE selection must be specified.")
+
+    if only_selectors:
+        by_selector, by_module = _build_module_indices(metadata)
+        selected_keys = set()
+        for selector in only_selectors:
+            if "@" not in selector:
+                raise ValueError(
+                    f"Invalid module selection {selector!r}; "
+                    "expected MODULE@PACKAGE."
+                )
+            row = _resolve_module(selector, by_selector, by_module)
+            selected_keys.add((row["module"], row["package"]))
+
+        selected = [
+            row for row in metadata if (row["module"], row["package"]) in selected_keys
+        ]
+        default_keys = {
+            (row["module"], row["package"]) for row in metadata if row["default"]
+        }
+        return selected, selected_keys == default_keys
 
     by_selector, by_module = _build_module_indices(metadata)
 
@@ -492,6 +522,7 @@ def build_library(config):
     Optional CLI/config attributes:
         config.add_modules
         config.replace_modules
+        config.only_modules
 
     The function:
 
@@ -515,6 +546,7 @@ def build_library(config):
         metadata,
         add_modules=getattr(config, "add_modules", None),
         replace_modules=getattr(config, "replace_modules", None),
+        only_modules=getattr(config, "only_modules", None),
     )
 
     selected_files, _ = find_selected_hmm_files(
